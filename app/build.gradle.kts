@@ -213,7 +213,7 @@ if (liteSuper) {
 
 kotlin {
     jvmToolchain(21)
-    if (liteSuper) sourceSets.getByName("main").kotlin.exclude("**/LocalLlmEngine.kt")
+    if (liteSuper) android.sourceSets.getByName("main").kotlin.exclude("**/LocalLlmEngine.kt")
 }
 
 dependencies {
