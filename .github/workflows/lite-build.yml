@@ -43,6 +43,26 @@ jobs:
       - name: Create one-run signing key
         run: keytool -genkeypair -noprompt -keystore app/release.jks -storepass 123456 -keypass 123456 -alias antigem -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=AntiGem Lite Build, OU=Personal, O=Local, L=Local, ST=Local, C=US'
 
+      - name: Pin published Network Interceptor engine
+        shell: bash
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("netcap/release.json"))["version"])')
+          asset="netcap-${version}-android-arm64.xz"
+          url="https://github.com/antigem/antigem/releases/download/netcap-v${version}/${asset}"
+          curl --fail --location "$url" --output "$RUNNER_TEMP/$asset"
+          archive_sha=$(sha256sum "$RUNNER_TEMP/$asset" | cut -d' ' -f1)
+          binary_sha=$(xz --decompress --stdout "$RUNNER_TEMP/$asset" | sha256sum | cut -d' ' -f1)
+          size=$(stat -c '%s' "$RUNNER_TEMP/$asset")
+          python3 - "$version" "$archive_sha" "$binary_sha" "$size" <<'PY'
+          import json, sys
+          version, archive_sha, binary_sha, size = sys.argv[1:]
+          with open("netcap/release.json", "w") as f:
+              json.dump({"version": version, "assets": {"arm64": {
+                  "sha256": archive_sha, "binarySha256": binary_sha, "size": int(size)
+              }}}, f, indent=2)
+              f.write("\n")
+          PY
+
       - name: Build arm64 Lite APK
         run: ./gradlew :app:assembleRelease -PliteArm64=true -Pchroot=false -Pnetcap=download -PappId=ai.antlite -PappName='AntiGem Lite'
 
