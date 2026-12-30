@@ -64,7 +64,7 @@ jobs:
           PY
 
       - name: Build arm64 Lite APK
-        run: ./gradlew :app:assembleRelease -PliteArm64=true -PliteSuper=true -Pchroot=false -Pnetcap=download -PappId=ai.antlite.super -PappName='AntiGem Lite Super'
+        run: ./gradlew :app:assembleRelease -PliteArm64=true -PliteSuper=true -Pchroot=false -Pnetcap=download -PappId=ai.antlsup -PappName='AntiGem Lite Super'
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
