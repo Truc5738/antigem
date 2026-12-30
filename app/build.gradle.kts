@@ -211,9 +211,14 @@ if (liteSuper) {
     }
 }
 
+if (liteSuper) {
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        exclude("**/LocalLlmEngine.kt")
+    }
+}
+
 kotlin {
     jvmToolchain(21)
-    if (liteSuper) android.sourceSets.getByName("main").kotlin.exclude("**/LocalLlmEngine.kt")
 }
 
 dependencies {
