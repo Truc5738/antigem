@@ -34,6 +34,18 @@ val isX86 = releaseConfig.isX86
 // Optional local phone-only profile: omit 32-bit ARM native libraries. The regular release keeps
 // armeabi-v7a for older devices; this profile is for modern arm64 phones only.
 val liteArm64 = (findProperty("liteArm64") as String?)?.trim()?.lowercase() == "true"
+if (liteArm64) {
+  // Miuix 0.9.5-rc06 requires API 37.2. Use the previous stable Miuix line for the
+  // Lite profile, whose AARs can be built with the currently available SDK 36.
+  configurations.configureEach {
+    resolutionStrategy.eachDependency {
+      if (requested.group == "top.yukonga.miuix.kmp" && requested.version == "0.9.5-rc06") {
+        useVersion("0.9.4")
+        because("Lite profile targets the available Android SDK 36")
+      }
+    }
+  }
+}
 
 // The rooted Ubuntu chroot runs a Linux build of the bridge (~4 MB), so the normal arm64 release leaves it out and the
 // chroot one carries it: `-Pchroot=true` (AntiGem-v<version>-chroot.apk). The x86_64 APK always has it (there is one
