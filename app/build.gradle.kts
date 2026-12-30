@@ -81,8 +81,10 @@ val apkSuffix = when {
 
 android {
     namespace = "ai.antigem"
-    compileSdk = 37
-    compileSdkMinor = 2
+    // API 37 is not yet present on every Android build runner. The Lite profile uses API 36
+    // while preserving the normal build's compile SDK settings.
+    compileSdk = if (liteArm64) 36 else 37
+    compileSdkMinor = if (liteArm64) 0 else 2
     ndkVersion = libs.versions.androidNdk.get()
     defaultConfig {
         applicationId = releaseConfig.appId("release")
