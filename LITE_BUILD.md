@@ -1,6 +1,6 @@
 # AntiGem Lite build (arm64)
 
-This local profile keeps AntiGem's app features intact and reduces the APK's native payload for modern 64-bit ARM phones:
+This local profile keeps AntiGem's app features intact and reduces the APK's native payload for modern 64-bit ARM phones. It compiles against SDK 36 so GitHub runners do not need the not-yet-published SDK 37 package:
 
 - only packages `arm64-v8a` libraries (the regular build also supports `armeabi-v7a`)
 - leaves out the optional Ubuntu chroot bridge
