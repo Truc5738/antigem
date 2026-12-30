@@ -1,7 +1,6 @@
 package ai.antigem.data.agent
 
 import android.content.Context
-import ai.antigem.BuildConfig
 import ai.antigem.domain.model.AgentKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,13 +26,12 @@ class AgentPreferences(context: Context) {
 
     /** Saves the agent selection (ignored when empty). */
     fun setEnabled(agents: Set<AgentKind>) {
-        val allowed = agents.filterNot { BuildConfig.IS_LITE_SUPER && it == AgentKind.LOCAL }.toSet()
-        if (allowed.isEmpty()) return
+        if (agents.isEmpty()) return
         prefs.edit().apply {
-            AgentKind.entries.forEach { putBoolean(key(it), it in allowed) }
+            AgentKind.entries.forEach { putBoolean(key(it), it in agents) }
             putBoolean(KEY_CHOSEN, true)
         }.apply()
-        _enabled.value = allowed
+        _enabled.value = agents
         _hasChosen.value = true
     }
 
@@ -47,9 +45,7 @@ class AgentPreferences(context: Context) {
         private fun default(agent: AgentKind) = agent == AgentKind.AGY
 
         private fun read(prefs: android.content.SharedPreferences): Set<AgentKind> =
-            AgentKind.entries.filter { prefs.getBoolean(key(it), default(it)) }
-                .filterNot { BuildConfig.IS_LITE_SUPER && it == AgentKind.LOCAL }
-                .toSet().ifEmpty { setOf(AgentKind.AGY) }
+            AgentKind.entries.filter { prefs.getBoolean(key(it), default(it)) }.toSet().ifEmpty { setOf(AgentKind.AGY) }
 
         /** The first-launch agent choice was made, read synchronously (the server does not start before it). */
         fun hasChosenSync(context: Context): Boolean =
