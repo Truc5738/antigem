@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build-lite:
     runs-on: ubuntu-latest
@@ -32,11 +35,10 @@ jobs:
         with:
           go-version-file: agy_ide_bridge/go.mod
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK and NDK
-        run: sdkmanager 'platforms;android-37' 'ndk;27.1.12297006'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'ndk;27.1.12297006'
 
       - name: Create one-run signing key
         run: keytool -genkeypair -noprompt -keystore app/release.jks -storepass 123456 -keypass 123456 -alias antigem -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=AntiGem Lite Build, OU=Personal, O=Local, L=Local, ST=Local, C=US'
