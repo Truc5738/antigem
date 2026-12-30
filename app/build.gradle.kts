@@ -118,7 +118,6 @@ android {
     sourceSets.getByName("main").assets.srcDir("src/abi/$targetAbi/assets")
 if (liteSuper) {
     // Replace the optional on-device model engine with a small disabled stub in Lite Super.
-    sourceSets.getByName("main").java.exclude("**/LocalLlmEngine.kt")
     sourceSets.getByName("release").java.srcDir("src/liteSuper/java")
 }
 
@@ -214,6 +213,7 @@ if (liteSuper) {
 
 kotlin {
     jvmToolchain(21)
+    if (liteSuper) sourceSets.getByName("main").kotlin.exclude("**/LocalLlmEngine.kt")
 }
 
 dependencies {
