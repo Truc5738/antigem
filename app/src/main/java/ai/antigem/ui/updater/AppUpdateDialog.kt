@@ -67,7 +67,8 @@ fun AppUpdateDialog(
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
     val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
 
-    val canDismiss = !updateInfo.isRequired && downloadState !is DownloadState.Downloading
+    // The user can defer an update offer even when the release normally requires it.
+    val canDismiss = downloadState !is DownloadState.Downloading
     Dialog(
         // Handle Back explicitly so a generic window dismissal never closes the offer.
         onDismissRequest = {},
@@ -403,7 +404,7 @@ fun AppUpdateDialog(
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.textButtonColors(contentColor = onSurfaceVariantColor)
                             ) {
-                                Text(L.common.later, fontSize = 13.sp)
+                                Text("Bỏ qua cập nhật", fontSize = 13.sp)
                             }
                         }
 

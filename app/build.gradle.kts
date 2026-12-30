@@ -105,7 +105,10 @@ android {
         buildConfigField("String", "NETCAP_SHA256", "\"${netcapSha256 ?: ""}\"")
         buildConfigField("String", "NETCAP_BINARY_SHA256", "\"${netcapBinarySha256 ?: ""}\"")
         buildConfigField("long", "NETCAP_SIZE", "${netcapSize}L")
-        buildConfigField("boolean", "IS_BETA", "$isBetaBuild")
+        // Lite has a distinct application ID and cannot be updated by the official APK feed.
+        // Keep it out of the official beta/mandatory update flow.
+        buildConfigField("boolean", "IS_LITE", "$liteArm64")
+        buildConfigField("boolean", "IS_BETA", "${isBetaBuild && !liteArm64}")
         buildConfigField("boolean", "IS_ALPHA", "$isAlphaBuild")
     }
 

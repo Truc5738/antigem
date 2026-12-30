@@ -71,6 +71,7 @@ object BackgroundUpdateCheck {
 class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        if (BuildConfig.IS_LITE) return Result.success()
         // turned off while this run was already queued
         if (!BackgroundUpdateCheck.get(applicationContext).enabled) return Result.success()
         // Failures (offline, rate limit) are ignored; the next 12h run tries again.

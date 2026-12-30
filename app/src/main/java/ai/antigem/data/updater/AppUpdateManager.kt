@@ -126,6 +126,8 @@ class AppUpdateManager(private val context: Context) {
     )
 
     suspend fun checkForUpdates(): Result<AppUpdateInfo?> = withContext(Dispatchers.IO) {
+        // Lite is signed and published separately, so the official feed APK cannot update it.
+        if (BuildConfig.IS_LITE) return@withContext Result.success(null)
         // A release APK cannot install over a debug build.
         if (BuildConfig.DEBUG) return@withContext Result.failure(Exception("Update checks are off in debug builds."))
         try {
