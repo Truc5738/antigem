@@ -38,7 +38,7 @@ jobs:
       - name: Install Android SDK and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'ndk;27.1.12297006'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;27.1.12297006'
 
       - name: Create one-run signing key
         run: keytool -genkeypair -noprompt -keystore app/release.jks -storepass 123456 -keypass 123456 -alias antigem -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=AntiGem Lite Build, OU=Personal, O=Local, L=Local, ST=Local, C=US'
