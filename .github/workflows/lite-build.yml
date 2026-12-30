@@ -1,0 +1,50 @@
+name: Build AntiGem Lite APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-lite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: false
+
+      - name: Fetch Termux build submodules
+        run: git submodule update --init --depth 1 termux-am termux-terminal-emulator
+
+      - name: Set up Java 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: agy_ide_bridge/go.mod
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: sdkmanager 'platforms;android-37' 'ndk;27.1.12297006'
+
+      - name: Create one-run signing key
+        run: keytool -genkeypair -noprompt -keystore app/release.jks -storepass 123456 -keypass 123456 -alias antigem -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=AntiGem Lite Build, OU=Personal, O=Local, L=Local, ST=Local, C=US'
+
+      - name: Build arm64 Lite APK
+        run: ./gradlew :app:assembleRelease -PliteArm64=true -Pchroot=false -Pnetcap=download -PappId=ai.antlite -PappName='AntiGem Lite'
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: AntiGem-Lite-arm64
+          path: app/build/outputs/apk/release/antiGem-release.apk
+          if-no-files-found: error
+          retention-days: 7
