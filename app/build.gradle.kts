@@ -117,8 +117,9 @@ android {
     // the glibc runtime of this build's CPU (assets/glibc-min-<abi>.tar.xz)
     sourceSets.getByName("main").assets.srcDir("src/abi/$targetAbi/assets")
 if (liteSuper) {
-    // Replace the optional on-device model engine with a small disabled stub in Lite Super.
-    sourceSets.getByName("release").java.srcDir("src/liteSuper/java")
+    sourceSets.getByName("main").java.srcDir("src/liteSuper/java")
+} else {
+    sourceSets.getByName("main").java.srcDir("src/full/java")
 }
 
     signingConfigs {
@@ -212,9 +213,6 @@ if (liteSuper) {
 }
 
 if (liteSuper) {
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        exclude("**/LocalLlmEngine.kt")
-    }
 }
 
 kotlin {
