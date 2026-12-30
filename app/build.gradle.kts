@@ -116,6 +116,11 @@ android {
 
     // the glibc runtime of this build's CPU (assets/glibc-min-<abi>.tar.xz)
     sourceSets.getByName("main").assets.srcDir("src/abi/$targetAbi/assets")
+if (liteSuper) {
+    // Replace the optional on-device model engine with a small disabled stub in Lite Super.
+    sourceSets.getByName("main").java.exclude("**/LocalLlmEngine.kt")
+    sourceSets.getByName("release").java.srcDir("src/liteSuper/java")
+}
 
     signingConfigs {
         create("release") {
@@ -267,7 +272,7 @@ dependencies {
   // On-device models (Google AI Edge LiteRT-LM, the engine of AI Edge Gallery): only its Kotlin API is packaged, the
   // native library is downloaded at runtime (see packaging.jniLibs). Same version as RuntimeVersion in the bridge's
   // pkg/localllm: change both together.
-  implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+  if (!liteSuper) implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
   implementation("com.google.zxing:core:3.5.3")
   implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 

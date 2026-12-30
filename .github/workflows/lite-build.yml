@@ -1,9 +1,6 @@
 name: Build AntiGem Lite APK
 
 on:
-  push:
-    branches:
-      - codex/lite-arm64-build
   workflow_dispatch:
 
 permissions:

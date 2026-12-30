@@ -149,7 +149,7 @@ fun AgentSelector(
         )
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (settings) 0.dp else 10.dp)) {
-        val options = AGENT_OPTIONS
+        val options = if (ai.antigem.BuildConfig.IS_LITE_SUPER) AGENT_OPTIONS.filterNot { it.agent == AgentKind.LOCAL } else AGENT_OPTIONS
         options.forEachIndexed { index, option ->
             val target = when (option.agent) {
                 AgentKind.AGY -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.antigravity, keywords = "enable disable")
