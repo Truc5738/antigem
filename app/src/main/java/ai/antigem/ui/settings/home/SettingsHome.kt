@@ -1,6 +1,7 @@
 // Adapted from Mangi-11/Eta 0fbbd4b, screens/settings/SettingsScreen.kt, GPL-3.0.
 package ai.antigem.ui.settings.home
 
+import ai.antigem.BuildConfig
 import ai.antigem.i18n.L
 import ai.antigem.theme.isAppInDarkTheme
 import ai.antigem.ui.settings.SettingsRowItem
@@ -27,7 +28,11 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
     val icons = SettingsHomeIcons
     fun row(section: SettingsSection, icon: ImageVector, tint: Color, title: String = section.title) =
         SettingsRowItem(icon, tint, title, id = section.name) { open(section) }
-    val personal = listOf(
+    val personal = if (BuildConfig.IS_LITE_SUPER) listOf(
+        row(APPEARANCE, icons.Appearance, green),
+        row(NOTIFICATIONS, icons.Alerts, amber, L.settings.home.notifications),
+        row(LANGUAGE, icons.Language, violet, L.settings.home.language)
+    ) else listOf(
         row(APPEARANCE, icons.Appearance, green),
         row(CHAT_NAVIGATION, icons.Chat, blue),
         row(BATTERY, icons.Battery, green),
@@ -35,12 +40,17 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
         row(LANGUAGE, icons.Language, violet, L.settings.home.language),
         row(HOME_SCREEN, icons.Home, orange)
     )
-    val ai = listOf(
+    val ai = if (BuildConfig.IS_LITE_SUPER) listOf(
+        row(AGENTS, icons.Agents, blue)
+    ) else listOf(
         row(AGENTS, icons.Agents, blue),
         row(JARVIS, icons.Voice, violet),
         row(TEAMS, icons.Teams, green)
     )
-    val workspace = listOf(
+    val workspace = if (BuildConfig.IS_LITE_SUPER) listOf(
+        row(TERMINAL, icons.Terminal, green),
+        row(CONNECTIONS, icons.Connections, blue)
+    ) else listOf(
         row(TERMINAL, icons.Terminal, green),
         row(CONNECTIONS, icons.Connections, blue),
         row(DEVICE_TOOLS, icons.Device, green),

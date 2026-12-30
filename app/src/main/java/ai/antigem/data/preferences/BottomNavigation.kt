@@ -1,5 +1,6 @@
 package ai.antigem.data.preferences
 
+import ai.antigem.BuildConfig
 import ai.antigem.domain.model.AgentKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -27,7 +28,7 @@ internal data class NavigationChat(
 internal data class BottomNavigation(
     val style: NavigationStyle = NavigationStyle.PILLS,
     val pins: List<String> = defaultPins,
-    val overview: List<String> = pages,
+    val overview: List<String> = defaultOverview,
     val size: NavigationSize = NavigationSize.DEFAULT,
     val hideWithKeyboard: Boolean = true,
     val haptics: Boolean = true,
@@ -81,7 +82,8 @@ internal data class BottomNavigation(
     companion object {
         const val minPins = 3
         val pages = listOf("chat", "ide", "terminal", "browser", "notes", "files", "run", "private", "teams", "network")
-        val defaultPins = listOf("chat", "ide", "terminal", "files")
+        val defaultPins = if (BuildConfig.IS_LITE_SUPER) listOf("chat", "terminal", "files") else listOf("chat", "ide", "terminal", "files")
+        val defaultOverview = if (BuildConfig.IS_LITE_SUPER) listOf("chat", "terminal", "files", "browser") else pages
 
         fun restore(style: String?, pins: String?, size: String?,
                     hideWithKeyboard: Boolean?, haptics: Boolean?, order: String? = null,
@@ -92,7 +94,7 @@ internal data class BottomNavigation(
             val restored = if (valid.count { it in pages } >= minPins) valid else defaultPins + valid.filter { it in chats }
             return BottomNavigation(
                 style = NavigationStyle.entries.firstOrNull { it.name == style } ?: NavigationStyle.PILLS,
-                overview = (order?.split(',').orEmpty().filter { it in pages } + pages).distinct(),
+                overview = (order?.split(',').orEmpty().filter { it in pages } + defaultOverview).distinct(),
                 pins = restored,
                 chats = chats.filterKeys { it in restored },
                 size = NavigationSize.entries.firstOrNull { it.name == size } ?: NavigationSize.DEFAULT,

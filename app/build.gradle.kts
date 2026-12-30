@@ -34,6 +34,7 @@ val isX86 = releaseConfig.isX86
 // Optional local phone-only profile: omit 32-bit ARM native libraries. The regular release keeps
 // armeabi-v7a for older devices; this profile is for modern arm64 phones only.
 val liteArm64 = (findProperty("liteArm64") as String?)?.trim()?.lowercase() == "true"
+val liteSuper = (findProperty("liteSuper") as String?)?.trim()?.lowercase() == "true"
 
 // The rooted Ubuntu chroot runs a Linux build of the bridge (~4 MB), so the normal arm64 release leaves it out and the
 // chroot one carries it: `-Pchroot=true` (AntiGem-v<version>-chroot.apk). The x86_64 APK always has it (there is one
@@ -107,8 +108,9 @@ android {
         buildConfigField("long", "NETCAP_SIZE", "${netcapSize}L")
         // Lite has a distinct application ID and cannot be updated by the official APK feed.
         // Keep it out of the official beta/mandatory update flow.
-        buildConfigField("boolean", "IS_LITE", "$liteArm64")
-        buildConfigField("boolean", "IS_BETA", "${isBetaBuild && !liteArm64}")
+        buildConfigField("boolean", "IS_LITE", "${liteArm64 || liteSuper}")
+        buildConfigField("boolean", "IS_LITE_SUPER", "$liteSuper")
+        buildConfigField("boolean", "IS_BETA", "${isBetaBuild && !(liteArm64 || liteSuper)}")
         buildConfigField("boolean", "IS_ALPHA", "$isAlphaBuild")
     }
 

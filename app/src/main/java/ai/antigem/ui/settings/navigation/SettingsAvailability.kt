@@ -17,7 +17,9 @@ internal data class SettingsAvailability(
     val pcActive: Boolean = false,
     val analyticsAvailable: Boolean = false,
 ) {
-    fun allows(section: SettingsSection): Boolean = when (section) {
+    fun allows(section: SettingsSection): Boolean {
+        if (BuildConfig.IS_LITE_SUPER && liteSuperHidden(section)) return false
+        return when (section) {
         SettingsSection.CLAUDE, SettingsSection.CLAUDE_PAGE -> AgentKind.CLAUDE in agents
         SettingsSection.OPENCODE, SettingsSection.OPENCODE_PAGE -> AgentKind.OPENCODE in agents
         SettingsSection.CODEX, SettingsSection.CODEX_PAGE -> AgentKind.CODEX in agents
@@ -43,6 +45,16 @@ internal data class SettingsAvailability(
         SettingsSection.JARVIS_SHORTCUTS, SettingsSection.JARVIS_ENGINE, SettingsSection.JARVIS_DELIVERY -> voiceAssistant
         SettingsSection.UTILITIES, SettingsSection.TERMUX_ONLY -> false
         else -> true
+        }
+    }
+
+    private fun liteSuperHidden(section: SettingsSection): Boolean {
+        val name = section.name
+        return name.startsWith("JARVIS") || name == "TEAMS" || name.startsWith("TEAMS_") ||
+            name.startsWith("PET") || name.startsWith("MY_PET") || name.startsWith("HOME_") ||
+            name == "LOCAL" || name.startsWith("LOCAL_") || name.startsWith("STEM_") ||
+            name == "EXTENSIONS" || name.startsWith("EXTENSION_") || name == "DEVICE_TOOLS" ||
+            name == "NETWORK_INTERCEPTOR"
     }
 }
 
