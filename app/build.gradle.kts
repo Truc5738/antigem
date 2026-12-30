@@ -31,6 +31,9 @@ plugins {
 // (src/abi/<abi>/assets) and the native libraries packaged.
 val targetAbi = releaseConfig.targetAbi
 val isX86 = releaseConfig.isX86
+// Optional local phone-only profile: omit 32-bit ARM native libraries. The regular release keeps
+// armeabi-v7a for older devices; this profile is for modern arm64 phones only.
+val liteArm64 = (findProperty("liteArm64") as String?)?.trim()?.lowercase() == "true"
 
 // The rooted Ubuntu chroot runs a Linux build of the bridge (~4 MB), so the normal arm64 release leaves it out and the
 // chroot one carries it: `-Pchroot=true` (AntiGem-v<version>-chroot.apk). The x86_64 APK always has it (there is one
@@ -91,7 +94,7 @@ android {
         // The arm64 build's local environment (glibc, proot, IDE bridge, bootstrap) is arm64 only, but armeabi-v7a is
         // kept so 32-bit ARM phones can install the app and use server mode (bridge on a PC); x86/x86_64 copies of
         // dependency libraries stay out of it. The x86_64 build has only x86_64 ones.
-        ndk { abiFilters += if (isX86) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += if (isX86) listOf("x86_64") else if (liteArm64) listOf("arm64-v8a") else listOf("arm64-v8a", "armeabi-v7a") }
         // "arm64" or "x86_64": picks the glibc loader and the bundled glibc at run time
         buildConfigField("String", "TARGET_ABI", "\"$targetAbi\"")
         // "", "-chroot" or "-x86_64": the release file the in-app updater downloads (AntiGem-v<version><suffix>.apk)
