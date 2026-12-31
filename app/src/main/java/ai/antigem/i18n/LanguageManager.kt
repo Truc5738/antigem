@@ -1,5 +1,6 @@
 package ai.antigem.i18n
 
+import ai.antigem.BuildConfig
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -165,7 +166,7 @@ object LanguageManager {
         val p = app.getSharedPreferences("app_language", Context.MODE_PRIVATE)
         prefs = p
         aiReply = p.getString("ai_reply", "").orEmpty()
-        val id = p.getString("id", ENGLISH) ?: ENGLISH
+        val id = if (BuildConfig.IS_LITE_SUPER) "vi" else (p.getString("id", ENGLISH) ?: ENGLISH)
         if (id != ENGLISH && !activate(id)) {
             android.util.Log.w("LanguageManager", "language $id could not be loaded, showing English")
         }
@@ -340,6 +341,7 @@ object LanguageManager {
 
     /** Shows the app in [id] (English: [ENGLISH]); false when it can't be loaded. */
     fun apply(id: String): Boolean {
+        if (BuildConfig.IS_LITE_SUPER && id != "vi") return false
         pseudo = false
         val ok = if (id == ENGLISH) {
             I18n.table = null
