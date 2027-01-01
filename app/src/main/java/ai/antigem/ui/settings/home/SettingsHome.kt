@@ -30,8 +30,7 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
         SettingsRowItem(icon, tint, title, id = section.name) { open(section) }
     val personal = if (BuildConfig.IS_LITE_SUPER) listOf(
         row(APPEARANCE, icons.Appearance, green),
-        row(NOTIFICATIONS, icons.Alerts, amber, L.settings.home.notifications),
-        row(LANGUAGE, icons.Language, violet, L.settings.home.language)
+        row(NOTIFICATIONS, icons.Alerts, amber, L.settings.home.notifications)
     ) else listOf(
         row(APPEARANCE, icons.Appearance, green),
         row(CHAT_NAVIGATION, icons.Chat, blue),
@@ -49,7 +48,8 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
     )
     val workspace = if (BuildConfig.IS_LITE_SUPER) listOf(
         row(TERMINAL, icons.Terminal, green),
-        row(CONNECTIONS, icons.Connections, blue)
+        row(CONNECTIONS, icons.Connections, blue),
+        row(EXTENSIONS, icons.Extensions, orange)
     ) else listOf(
         row(TERMINAL, icons.Terminal, green),
         row(CONNECTIONS, icons.Connections, blue),
